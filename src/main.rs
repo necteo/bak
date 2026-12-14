@@ -37,7 +37,13 @@ fn save(source: &Path) -> Result<PathBuf, Box<dyn Error>> {
     // 4. 백업 폴더 경로 얻기 (backup_dir 호출)
     let backup_path = backup_dir()?;
     // 5. 대상 경로 = 백업 폴더 + "파일이름.타임스탬프"
-    let dest = backup_path.join(format!("{}.{}", file_name, now));
+    //    이미 있으면 "파일이름.타임스탬프-2", "-3", ...
+    let mut dest = backup_path.join(format!("{}.{}", file_name, now));
+    let mut n = 2;
+    while dest.exists() {
+        dest = backup_path.join(format!("{}.{}-{}", file_name, now, n));
+        n += 1;
+    }
     // 6. 백업 폴더가 없으면 만들기
     create_dir_all(&backup_path)?;
     // 7. 복사
